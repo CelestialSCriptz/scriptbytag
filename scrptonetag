@@ -1,0 +1,218 @@
+-- MADE BY JANDELHEARTTAG
+-- For School / Safe Demo
+-- Left-side toggle button that opens the Scripts panel
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TextChatService = game:GetService("TextChatService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+
+-- Safe character helpers
+local function getChar()
+    return player.Character or player.CharacterAdded:Wait()
+end
+
+local function getHum()
+    return getChar():WaitForChild("Humanoid")
+end
+
+local function getHRP()
+    return getChar():WaitForChild("HumanoidRootPart")
+end
+
+-- STATES
+local savedCFrame = nil
+local noclip = false
+local infJump = false
+local invisible = false
+
+-- GUI ROOT
+local gui = Instance.new("ScreenGui")
+gui.Name = "SandboxGui"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- LEFT TOGGLE BUTTON
+local toggleBtn = Instance.new("TextButton", gui)
+toggleBtn.Size = UDim2.new(0, 120, 0, 45)
+toggleBtn.Position = UDim2.new(0, 10, 0.4, 0)
+toggleBtn.Text = "SCRIPTS"
+toggleBtn.TextScaled = true
+toggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+toggleBtn.TextColor3 = Color3.new(1, 1, 1)
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 12)
+
+toggleBtn.Active = true
+toggleBtn.Draggable = true
+
+-- MAIN PANEL
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 450, 0, 800)
+frame.Position = UDim2.new(0, -460, 0.1, 0) -- hidden to the left
+frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+frame.Active = true
+frame.Draggable = true
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0,16)
+
+local panelOpen = false
+
+-- Title
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,50)
+title.Text = "EZcELESTIAL"
+title.TextScaled = true
+title.TextColor3 = Color3.new(1,1,1)
+title.BackgroundColor3 = Color3.fromRGB(20,20,20)
+
+-- HELPER: Create Buttons
+local function button(text, y, color)
+    local b = Instance.new("TextButton", frame)
+    b.Size = UDim2.new(1,-40,0,40)
+    b.Position = UDim2.new(0,20,0,y)
+    b.Text = text
+    b.TextScaled = true
+    b.BackgroundColor3 = color or Color3.fromRGB(70,70,70)
+    b.TextColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", b)
+    return b
+end
+
+-- Buttons
+local tp10 = button("TP 10 STUDS FORWARD", 70, Color3.fromRGB(0,170,255))
+local save = button("SAVE POSITION", 120, Color3.fromRGB(0,200,120))
+local load = button("TP TO SAVED POSITION", 170, Color3.fromRGB(0,200,120))
+local clearSave = button("CLEAR SAVED POSITION", 200, Color3.fromRGB(200,80,80))
+local invisBtn = button("TOGGLE INVISIBLE", 250, Color3.fromRGB(180,180,180))
+local nocBtn = button("TOGGLE NOCLIP", 300, Color3.fromRGB(180,180,180))
+local fling = button("FLING UP", 350, Color3.fromRGB(255,100,100))
+local ijBtn = button("INFINITE JUMP", 400, Color3.fromRGB(255,180,0))
+
+-- WalkSpeed / JumpPower
+local ws = Instance.new("TextBox", frame)
+ws.Size = UDim2.new(1,-40,0,40)
+ws.Position = UDim2.new(0,20,0,450)
+ws.PlaceholderText = "Set WalkSpeed (default 16)"
+ws.TextScaled = true
+
+local jp = Instance.new("TextBox", frame)
+jp.Size = UDim2.new(1,-40,0,40)
+jp.Position = UDim2.new(0,20,0,500)
+jp.PlaceholderText = "Set JumpPower (default 50)"
+jp.TextScaled = true
+
+-- Signature
+local sig = Instance.new("TextLabel", frame)
+sig.Size = UDim2.new(1,0,0,25)
+sig.Position = UDim2.new(0,0,1,-25)
+sig.Text = "MADE BY JANDELHEARTTAG"
+sig.TextScaled = true
+sig.BackgroundTransparency = 1
+sig.TextColor3 = Color3.new(1,1,1)
+
+-- TOGGLE LOGIC
+local openPos = UDim2.new(0, 20, 0.1, 0)
+local closedPos = UDim2.new(0, -460, 0.1, 0)
+
+local function togglePanel()
+    panelOpen = not panelOpen
+    local goal = { Position = panelOpen and openPos or closedPos }
+    local tween = TweenService:Create(frame, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal)
+    tween:Play()
+end
+
+toggleBtn.MouseButton1Click:Connect(togglePanel)
+
+-- LOGIC
+
+-- TP 10 studs forward
+tp10.MouseButton1Click:Connect(function()
+    local hrp = getHRP()
+    hrp.CFrame = hrp.CFrame * CFrame.new(0,0,-10)
+end)
+
+-- Save position
+save.MouseButton1Click:Connect(function()
+    savedCFrame = getHRP().CFrame
+    save.Text = "POSITION SAVED"
+end)
+
+-- Load position
+load.MouseButton1Click:Connect(function()
+    if savedCFrame then
+        getHRP().CFrame = savedCFrame
+    end
+end)
+
+-- Clear saved position
+clearSave.MouseButton1Click:Connect(function()
+    savedCFrame = nil
+    save.Text = "SAVE POSITION"
+    clearSave.Text = "POSITION CLEARED"
+
+    task.delay(1.5, function()
+        clearSave.Text = "CLEAR SAVED POSITION"
+    end)
+end)
+
+-- Toggle invisible
+invisBtn.MouseButton1Click:Connect(function()
+    invisible = not invisible
+    local char = getChar()
+    for _,v in pairs(char:GetDescendants()) do
+        if v:IsA("BasePart") then
+            v.LocalTransparencyModifier = invisible and 1 or 0
+        end
+    end
+end)
+
+-- Toggle noclip
+nocBtn.MouseButton1Click:Connect(function()
+    noclip = not noclip
+end)
+
+RunService.Stepped:Connect(function()
+    if noclip then
+        local char = getChar()
+        for _,v in pairs(char:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- Fling
+fling.MouseButton1Click:Connect(function()
+    local hrp = getHRP()
+    local bv = Instance.new("BodyVelocity")
+    bv.Velocity = Vector3.new(0,100,0)
+    bv.MaxForce = Vector3.new(1e6,1e6,1e6)
+    bv.Parent = hrp
+    game.Debris:AddItem(bv,0.3)
+end)
+
+-- Infinite jump
+ijBtn.MouseButton1Click:Connect(function()
+    infJump = not infJump
+end)
+
+UIS.JumpRequest:Connect(function()
+    if infJump then
+        local hum = getHum()
+        hum:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+-- WalkSpeed / JumpPower
+ws.FocusLost:Connect(function()
+    local hum = getHum()
+    hum.WalkSpeed = tonumber(ws.Text) or 16
+end)
+
+jp.FocusLost:Connect(function()
+    local hum = getHum()
+    hum.JumpPower = tonumber(jp.Text) or 50
+end)
